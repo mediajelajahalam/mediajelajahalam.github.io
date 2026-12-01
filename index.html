@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JELAJAH ALAM - IPAS Kelas 3</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Fredoka','Trebuchet MS',sans-serif;background:#0F172A radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 1.5px) 0 0/22px 22px;min-height:100vh}
+.title{color:#FACC15;text-shadow:0 4px 0 #b45309,0 8px 14px rgba(0,0,0,.4);letter-spacing:.04em}
+.card{border-radius:1.25rem;box-shadow:0 8px 0 rgba(0,0,0,.28),0 14px 20px rgba(0,0,0,.3);transition:transform .15s}
+.card:hover{transform:translateY(-6px)}.card:active{transform:translateY(2px)}
+.pill{border-radius:999px;padding:.15rem .8rem;font-size:.75rem;background:rgba(255,255,255,.3)}
+.panel{background:#1e293b;border-radius:1.25rem;padding:1rem;border:2px solid #334155}
+.btn{border-radius:999px;padding:.55rem 1.1rem;font-weight:700;background:#FACC15;color:#1e293b;box-shadow:0 4px 0 #b45309}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.opt{display:block;width:100%;text-align:left;padding:.8rem 1rem;margin:.5rem 0;border-radius:1rem;background:#334155;border:2px solid #475569;font-size:1.05rem}
+.opt:hover{border-color:#FACC15}.good{background:#15803d!important;border-color:#86efac!important}.bad{background:#991b1b!important;opacity:.7}
+.sel{outline:3px solid #FACC15}.ok{background:#15803d!important;pointer-events:none}
+.scene{border-radius:1.25rem;overflow:hidden;border:3px solid #fff;position:relative}.scene svg{display:block;width:100%}
+.hs{position:absolute;font-size:1.8rem;transform:translate(-50%,-50%);animation:pu 1.6s infinite;background:rgba(255,255,255,.25);border-radius:50%;width:2.6rem;height:2.6rem}
+.hs.f{animation:none;background:#15803dcc}
+@keyframes pu{50%{transform:translate(-50%,-50%) scale(1.15)}}
+.wv{animation:wv 4s linear infinite}@keyframes wv{to{transform:translateX(100px)}}
+.bob{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(5px)}}
+.cl{animation:cl 22s linear infinite}@keyframes cl{from{transform:translateX(-90px)}to{transform:translateX(460px)}}
+.sw{transform-box:fill-box;transform-origin:bottom;animation:sw 1.6s ease-in-out infinite alternate}@keyframes sw{to{transform:skewX(10deg)}}
+.fl{stroke-dasharray:12 10;animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-22}}
+.grid-bg{background:#fff linear-gradient(#e2e8f0 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,#e2e8f0 1px,transparent 1px) 0 0/18px 18px}
+button:focus-visible,input:focus-visible{outline:3px solid #38bdf8}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{body{background:#fff!important;color:#000!important}#ft,.noprint{display:none!important}.panel{background:#fff;border:1px solid #000;color:#000}}
+</style>
+</head>
+<body class="text-white">
+<div id="app" class="max-w-6xl mx-auto p-4 pb-32"></div>
+<div id="ft" class="fixed bottom-0 inset-x-0 p-3"><div class="grid-bg max-w-3xl mx-auto rounded-2xl p-3 flex justify-between items-center text-slate-800 shadow-2xl">
+<button class="btn" onclick="prof()">👤 Profil Siswa</button><span id="pn" class="text-sm font-bold truncate px-2"></span>
+<span class="pill !bg-slate-800 !text-yellow-300 !text-base font-bold">Bintang: ⭐ <b id="st">0</b></span></div></div>
+<div id="md" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"><div class="panel max-w-sm w-full">
+<h3 class="text-xl font-bold text-yellow-300 mb-2">Profil Siswa</h3>
+<input id="inm" placeholder="Nama lengkap" class="w-full p-2 rounded-lg text-slate-900 mb-2">
+<input id="ikl" placeholder="Kelas (contoh: 3A)" class="w-full p-2 rounded-lg text-slate-900 mb-3">
+<button class="btn" onclick="saveProf()">Simpan</button></div></div>
+
+<script>
+const K='jelajahAlamV1',$=s=>document.querySelector(s);
+let S=JSON.parse(localStorage.getItem(K)||'null')||{nm:'',kl:'',stars:0,aw:{},done:{},ans:{},fin:{},op:{},det:{}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const app=h=>{$('#app').innerHTML=h;scrollTo(0,0)};
+const back='<button class="btn mb-3 noprint" onclick="menu()">⬅ Kembali ke Menu Utama</button>';
+function upd(){$('#st').textContent=S.stars;$('#pn').textContent=S.nm?S.nm+' · '+S.kl:''}
+function star(k){if(S.aw[k])return;S.aw[k]=1;S.stars++;save();upd();win()}
+/* ===== AUDIO ===== */
+let AC;const ac=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
+function tn(f,d,t='sine',s=0,v=.15){try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime+s);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+s+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+s);o.stop(c.currentTime+s+d)}catch(e){}}
+const clk=()=>tn(520,.08),win=()=>[523,659,784,1047].forEach((f,i)=>tn(f,.2,'triangle',i*.1)),bad=()=>tn(180,.3,'sawtooth',0,.08);
+function amb(w){try{const c=ac(),n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type=w?'bandpass':'lowpass';f.frequency.value=w?1100:350;const g=c.createGain();g.gain.setValueAtTime(.001,c.currentTime);g.gain.linearRampToValueAtTime(.07,c.currentTime+.8);g.gain.linearRampToValueAtTime(.001,c.currentTime+2);s.connect(f);f.connect(g);g.connect(c.destination);s.start()}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('button'))clk()});
+/* ===== PROFIL ===== */
+function prof(){$('#inm').value=S.nm;$('#ikl').value=S.kl;$('#md').classList.remove('hidden')}
+function saveProf(){S.nm=$('#inm').value.trim();S.kl=$('#ikl').value.trim();save();upd();$('#md').classList.add('hidden')}
+/* ===== ILUSTRASI SVG ===== */
+const R=(n,f)=>[...Array(n)].map((_,i)=>f(i)).join('');
+const SC={
+pantai:()=>`<svg viewBox="0 0 400 200"><rect width="400" height="200" fill="#7dd3fc"/><circle cx="340" cy="38" r="22" fill="#fde047"/><g class="cl"><ellipse cx="60" cy="40" rx="30" ry="10" fill="#fff"/></g><rect y="105" width="400" height="70" fill="#0ea5e9"/><g class="wv"><path d="M-100 118q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0z" fill="#38bdf8"/><path d="M-100 140q25-14 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0z" fill="#7dd3fc" opacity=".7"/></g><path d="M0 168q120-22 400-6v40H0z" fill="#fcd34d"/><rect x="50" y="66" width="20" height="78" fill="#fff"/><rect x="50" y="88" width="20" height="10" fill="#ef4444"/><rect x="50" y="114" width="20" height="10" fill="#ef4444"/><path d="M46 66h28l-14-18z" fill="#ef4444"/><circle cx="60" cy="58" r="4" fill="#fde047"/><g class="bob"><path d="M200 128h76l-12 20h-52z" fill="#92400e"/><path d="M238 126V84l26 38z" fill="#fff"/><rect x="237" y="82" width="2" height="46" fill="#78350f"/></g><rect x="310" y="136" width="48" height="6" fill="#92400e"/><rect x="314" y="142" width="4" height="26" fill="#92400e"/><rect x="350" y="142" width="4" height="26" fill="#92400e"/><path d="M308 136l28-20 28 20z" fill="#b91c1c"/></svg>`,
+rendah:()=>`<svg viewBox="0 0 400 200"><rect width="400" height="200" fill="#bae6fd"/><circle cx="50" cy="36" r="20" fill="#fde047"/><g class="cl"><ellipse cx="90" cy="46" rx="34" ry="11" fill="#fff"/></g><rect y="92" width="400" height="76" fill="#84cc16"/>${R(14,i=>`<path class="sw" d="M${14+i*28} 150v-26" stroke="#facc15" stroke-width="4" style="animation-delay:${i*.15}s"/><path class="sw" d="M${24+i*28} 128v-22" stroke="#eab308" stroke-width="4" style="animation-delay:${i*.2}s"/>`)}<rect y="168" width="400" height="32" fill="#64748b"/><path d="M0 184h400" stroke="#fff" stroke-width="3" stroke-dasharray="14 12"/><g class="cl" style="animation-duration:9s"><rect x="0" y="172" width="34" height="14" rx="4" fill="#ef4444"/><circle cx="8" cy="188" r="4" fill="#1e293b"/><circle cx="26" cy="188" r="4" fill="#1e293b"/></g><rect x="300" y="70" width="40" height="28" fill="#fca5a5"/><path d="M295 70l25-20 25 20z" fill="#c2410c"/></svg>`,
+tinggi:()=>`<svg viewBox="0 0 400 200"><rect width="400" height="200" fill="#c7d2fe"/><path d="M-20 140L90 30l110 110z" fill="#64748b"/><path d="M150 140L270 20l140 120z" fill="#475569"/><path d="M270 20l-24 26 14-6 10 10 10-10 14 6z" fill="#fff"/><path d="M90 30L72 52l12-4 6 8 8-8 10 4z" fill="#fff"/><g class="cl"><ellipse cx="60" cy="64" rx="40" ry="12" fill="#fff" opacity=".9"/></g><g class="cl" style="animation-duration:30s;animation-delay:-12s"><ellipse cx="60" cy="96" rx="46" ry="13" fill="#fff" opacity=".85"/></g><rect y="140" width="400" height="60" fill="#166534"/><path d="M0 150q200-18 400 0v10q-200-18-400 0z" fill="#22c55e"/><path d="M0 170q200-18 400 0v10q-200-18-400 0z" fill="#4ade80"/><path d="M0 190q200-18 400 0v10H0z" fill="#22c55e"/></svg>`,
+air:()=>`<svg viewBox="0 0 400 200"><rect width="400" height="200" fill="#bae6fd"/><rect y="120" width="400" height="80" fill="#65a30d"/><path d="M-10 70Q100 150 200 110T410 130" stroke="#38bdf8" stroke-width="46" fill="none"/><path class="fl" d="M-10 70Q100 150 200 110T410 130" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/><g class="bob"><rect x="248" y="40" width="130" height="8" fill="#92400e"/><rect x="254" y="48" width="6" height="30" fill="#78350f"/><rect x="370" y="48" width="6" height="30" fill="#78350f"/></g><rect x="40" y="130" width="46" height="30" fill="#e2e8f0"/><path d="M34 130l29-20 29 20z" fill="#b91c1c"/><g class="bob"><rect x="92" y="108" width="40" height="24" fill="none" stroke="#92400e" stroke-width="3"/><path d="M92 120h40M112 108v24" stroke="#92400e" stroke-width="2"/></g></svg>`};
+const sc=k=>`<div class="scene">${SC[k]()}</div>`;
+/* ===== DATA ===== */
+const Z=[
+{t:'Zona Pantai & Pesisir',ic:'🏖️',s:'pantai',w:1,c:[['Iklim','☀️','Udara di pantai panas dan angin bertiup kencang dari laut.'],['Rumah','🏠','Rumah dibuat panggung dengan ventilasi lebar agar udara panas mengalir dan rumah aman dari air pasang.'],['Pekerjaan','🎣','Nelayan menangkap ikan di laut, petani garam menjemur air laut di bawah terik matahari, dan pengrajin membuat hiasan dari kerang. Semua memanfaatkan alam pantai.']]},
+{t:'Dataran Rendah',ic:'🌾',s:'rendah',c:[['Tanah & Akses','🛣️','Tanah datar dan subur, sehingga jalan mudah dibangun dan orang mudah bepergian.'],['Rumah','🧱','Rumah berdinding bata dan bergenteng tanah liat. Bahannya mudah dibuat dari tanah di sekitar.'],['Pekerjaan','🏢','Padi tumbuh subur di tanah datar. Jalan yang mudah membuat perdagangan dan perkantoran berkembang.']]},
+{t:'Dataran Tinggi & Pegunungan',ic:'🏔️',s:'tinggi',c:[['Iklim & Tanah','🌫️','Udara sejuk sampai dingin. Tanah vulkanik dari gunung berapi sangat subur.'],['Rumah','🏡','Rumah beratap rendah dengan jendela kecil agar ruangan tetap hangat.'],['Pekerjaan','🧺','Warga menanam teh, kopi, dan sayuran yang suka udara sejuk. Ada juga yang beternak sapi perah.']]},
+{t:'Wilayah Perairan Darat',ic:'🏞️',s:'air',w:1,c:[['Irigasi','💧','Aliran air sungai dialirkan ke sawah dan kebun lewat saluran irigasi.'],['Keramba','🕸️','Warga membudidayakan ikan air tawar di keramba yang dipasang di danau dan sungai.'],['Pasar Terapung','🛶','Pedagang berjualan di atas perahu. Perahu adalah alat penting untuk berdagang dan bepergian di air.'],['Transportasi Air','⛴️','Sungai dan danau menjadi jalan air untuk perahu dan kapal kecil.']]}];
+const DET=[
+{s:'pantai',n:'Pantai',h:[['🎣',22,62,'Jaring dan perahu: laut dekat rumah warga, jadi mereka menjadi nelayan.'],['🏠',80,66,'Rumah panggung: tiang tinggi membuat rumah aman dari air pasang dan udara mengalir.'],['🧂',60,86,'Garam: air laut yang dijemur di panas matahari berubah menjadi garam.']]},
+{s:'rendah',n:'Dataran Rendah',h:[['🌾',30,64,'Padi: tanah datar dan subur cocok untuk sawah.'],['🚗',10,92,'Jalan raya: tanah datar memudahkan jalan dan perdagangan.'],['🏠',83,40,'Rumah bata dan genteng tanah liat, bahannya berasal dari tanah di sekitar.']]},
+{s:'tinggi',n:'Pegunungan',h:[['🧺',50,90,'Keranjang teh: kebun teh bertingkat tumbuh di udara sejuk dan tanah subur.'],['☁️',28,38,'Awan: udara di puncak gunung sejuk dan sering berkabut, jadi warga memakai jaket.'],['🧥',82,60,'Jaket tebal: udara dingin di pegunungan membuat warga perlu pakaian hangat.']]},
+{s:'air',n:'Sungai',h:[['🌉',78,32,'Jembatan: menghubungkan dua tepi sungai agar warga mudah menyeberang.'],['🛶',27,72,'Perahu: alat transportasi di air untuk berdagang dan bepergian.'],['🕸️',60,38,'Keramba: tempat memelihara ikan air tawar di aliran air sungai.']]}];
+const MT={A:['🏖️ Pantai','🌾 Dataran Rendah','🏔️ Pegunungan','🏞️ Sungai & Danau'],P:['Nelayan','Petani Padi','Pemetik Teh','Pembudidaya Ikan'],T:['🎣⛵ Jaring & Perahu','⛏️🚜 Cangkul & Traktor','🧺 Keranjang Teh','🕸️ Keramba']};
+/* format soal: [pertanyaan,[benar,salah,salah],penjelasan,petunjuk,indikator] (jawaban benar selalu di awal, diacak saat tampil) */
+const Q7=[['Rumah di pantai dibuat panggung dengan ventilasi lebar. Apa alasannya?',['Agar aman dari air pasang dan udara panas bisa mengalir','Agar rumah terlihat tinggi','Karena kayu paling murah'],'Pantai itu panas dan air laut bisa pasang. Panggung dan ventilasi lebar menjawab dua masalah itu.','Pikirkan udara panas dan air laut.'],
+['Rumah di pegunungan beratap rendah dan berjendela kecil. Apa alasannya?',['Agar ruangan tetap hangat dari udara dingin','Agar rumah cepat panas','Agar angin laut masuk'],'Udara pegunungan dingin, jadi rumah dibuat agar kehangatan tidak mudah keluar.','Bagaimana udara di gunung?'],
+['Rumah di dataran rendah memakai bata dan genteng tanah liat. Mengapa?',['Bahannya mudah dibuat dari tanah di sekitar dan rumah kuat','Karena tidak ada kayu di dunia','Agar rumah mengapung'],'Tanah liat mudah didapat di dataran rendah, lalu dibakar menjadi bata dan genteng.','Bahan apa yang ada di sekitar?'],
+['Di tepi sungai dan rawa, rumah dibuat berkolong tinggi. Mengapa?',['Agar aman saat air sungai naik','Agar rumah lebih murah','Agar rumah mudah terbang'],'Saat hujan deras air sungai naik. Kolong tinggi menjaga lantai rumah tetap kering.','Apa yang terjadi pada sungai saat hujan deras?']];
+const Q8=[['🏔️ Pegunungan ➜ Udara dingin ➜ Warga memakai ❓',['jaket tebal','baju tipis','topi pantai'],'Udara dingin membuat warga memakai jaket tebal.','Bagaimana pakaian untuk udara dingin?'],
+['🏖️ Pantai ➜ Laut dekat dan luas ➜ Warga bekerja sebagai ❓',['nelayan','pemetik teh','petani sayuran'],'Laut dekat rumah menyediakan ikan, sehingga banyak warga menjadi nelayan.','Apa yang ada di laut?'],
+['🌾 Dataran rendah ➜ Tanah datar dan subur ➜ Warga menanam ❓',['padi di sawah luas','teh di lereng curam','garam di laut'],'Tanah datar dan subur cocok untuk sawah padi.','Tanaman apa yang butuh lahan datar dan berair?'],
+['🏞️ Sungai ➜ Air mengalir sepanjang waktu ➜ Warga memakai ❓ untuk bepergian',['perahu','kereta salju','pesawat layang'],'Air sungai bisa dilalui perahu sebagai transportasi.','Kendaraan apa yang jalannya di atas air?'],
+['🌳 Hutan gundul ➜ Hujan deras ➜ ❓',['banjir dan tanah longsor','tanah makin subur','air menjadi asin'],'Tanpa akar pohon, air hujan tidak tertahan dan mengalir deras ke bawah.','Siapa yang menahan air hujan di tanah?']];
+const Q9=[['Mengapa warga pegunungan memakai pakaian tebal dan menanam sayuran, bukan padi di sawah luas?',['Udara dingin, dan lahan miring lebih cocok untuk sayuran daripada sawah luas','Karena mereka tidak suka nasi','Karena di gunung tidak ada tanah'],'Bentang alam menentukan pakaian dan tanaman. Udara dingin butuh pakaian tebal, dan lereng cocok untuk sayuran.','Pikirkan udara dan bentuk tanah di gunung.'],
+['Apa akibatnya bagi warga dataran rendah jika hutan di pegunungan gundul?',['Terjadi banjir karena air hujan tidak tertahan akar pohon','Sawah menjadi lebih subur','Tidak terjadi apa-apa'],'Hutan menahan air. Jika gundul, air mengalir deras ke dataran rendah. Karena itu kita harus menjaga hutan.','Air mengalir dari tempat tinggi ke tempat rendah.'],
+['Cuaca buruk membuat nelayan tidak bisa melaut beberapa hari. Apa yang bisa dilakukan warga pesisir?',['Membuat kerajinan kerang atau mengolah ikan sambil menunggu cuaca baik','Pindah ke gunung hari itu juga','Berhenti bekerja selamanya'],'Warga pesisir kreatif memanfaatkan sumber daya di sekitarnya.','Apa lagi yang ada di pantai selain ikan?'],
+['Sungai tercemar sampah sehingga ikan di keramba mati. Apa yang sebaiknya dilakukan warga?',['Menjaga sungai tetap bersih dan tidak membuang sampah ke sungai','Membuang lebih banyak sampah','Menutup semua keramba selamanya'],'Sungai yang bersih penting untuk mata pencaharian dan kesehatan warga.','Siapa yang menjaga sungai agar tetap bersih?']];
+const FIN=[['Warga pesisir banyak menjadi nelayan. Apa alasan utamanya?',['Laut yang kaya ikan ada di dekat tempat tinggal','Tanahnya sangat dingin','Banyak gunung tinggi'],'Laut dekat rumah menyediakan ikan.','Apa yang ada dekat pantai?','Pantai'],
+['Mengapa petani garam bekerja di pesisir?',['Ada air laut dan matahari yang terik','Banyak hujan es','Ada banyak sungai kecil'],'Garam dibuat dari air laut yang dijemur di panas matahari.','Garam berasal dari air apa?','Pantai'],
+['Padi banyak ditanam di dataran rendah karena ...',['tanahnya datar, subur, dan mudah dialiri air','udaranya sangat dingin','tanahnya hanya berpasir'],'Sawah membutuhkan lahan datar yang berair.','Seperti apa tanah dataran rendah?','Dataran Rendah'],
+['Mengapa pasar dan perkantoran banyak di dataran rendah?',['Jalan mudah dibangun di tanah datar','Karena banyak jurang','Karena selalu berkabut'],'Jalan yang mudah membuat orang bisa berdagang dan bekerja.','Bayangkan membangun jalan di tanah datar.','Dataran Rendah'],
+['Warga pegunungan memakai jaket tebal karena ...',['udara di sana sejuk dan dingin','udara sangat panas','angin laut kencang'],'Pakaian disesuaikan dengan udara.','Bagaimana udara di gunung?','Pegunungan'],
+['Kebun teh tumbuh baik di pegunungan karena ...',['udara sejuk dan tanah vulkanik subur','tanahnya penuh garam','airnya asin'],'Teh suka udara sejuk dan tanah subur.','Gunung berapi menghasilkan tanah apa?','Pegunungan'],
+['Keramba dipasang di sungai atau danau. Apa manfaatnya?',['Warga dapat membudidayakan ikan air tawar','Menghasilkan garam','Membuat udara dingin'],'Air tawar di sungai dan danau cocok untuk ikan air tawar.','Air sungai itu asin atau tawar?','Perairan Darat'],
+['Pasar terapung ada di wilayah perairan karena ...',['perahu menjadi alat transportasi utama','tidak ada air','jalan raya sangat lebar'],'Jalan air membuat perahu menjadi kendaraan dan tempat berjualan.','Apa yang dipakai untuk bergerak di air?','Perairan Darat'],
+['Rumah di tepi sungai sering berkolong tinggi. Mengapa?',['Agar aman saat air naik','Agar lebih murah','Agar terlihat kecil'],'Rumah beradaptasi dengan lingkungan alamnya.','Apa yang terjadi saat air sungai naik?','Adaptasi'],
+['Jika hutan di pegunungan gundul, apa akibatnya bagi dataran rendah?',['Banjir karena air hujan tidak tertahan akar pohon','Sawah makin subur','Laut menjadi kering'],'Akar pohon menahan air. Tanpa pohon, air mengalir deras ke bawah.','Siapa yang menahan air hujan?','Sebab-Akibat']];
+const MENU=[
+['Zona Pantai & Pesisir','🏖️','Eksplorasi',()=>explore(0),'#f59e0b,#ea580c'],
+['Dataran Rendah','🌾','Eksplorasi',()=>explore(1),'#ec4899,#be185d'],
+['Dataran Tinggi & Pegunungan','🏔️','Eksplorasi',()=>explore(2),'#10b981,#047857'],
+['Perairan Darat (Sungai & Danau)','🏞️','Eksplorasi',()=>explore(3),'#38bdf8,#0369a1'],
+['Misi Detektif Bentang Alam','🔍','Misi',()=>detect(0),'#a855f7,#6d28d9'],
+['Tebak Pekerjaan & Alat Kerja','🧩','Cocokkan',match,'#fb7185,#e11d48'],
+['Arsitek Rumah Adaptif','🏠','Adaptasi',()=>quiz('q7','Arsitek Rumah Adaptif 🏠',Q7),'#f59e0b,#ea580c'],
+['Rantai Sebab & Akibat','🔗','Sebab-Akibat',()=>quiz('q8','Rantai Sebab & Akibat 🔗',Q8),'#38bdf8,#4f46e5'],
+['Klinik Pemecahan Masalah','🩺','Studi Kasus',()=>quiz('q9','Klinik Pemecahan Masalah 🩺',Q9),'#10b981,#0d9488'],
+['Evaluasi Penjelajah & Rapor','🏆','Evaluasi',()=>quiz('q10','Evaluasi Penjelajah 🏆',FIN,1),'#ec4899,#7c3aed']];
+/* ===== MENU ===== */
+function menu(){app(`<header class="text-center my-6"><div class="text-5xl mb-1">🧭</div><h1 class="title text-5xl md:text-7xl font-bold">JELAJAH ALAM</h1><p class="text-white text-sm md:text-lg mt-2">Media Eksplorasi Bentang Alam &amp; Kehidupan Masyarakat - IPAS Kelas 3</p></header>
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mt-6">${MENU.map((m,i)=>`<button class="card p-3 flex flex-col items-center justify-between text-center min-h-[190px] relative" style="background:linear-gradient(145deg,${m[4]})" onclick="MENU[${i}][3]()">${S.done[i]?'<span class="absolute top-2 right-2 text-xl">✅</span>':''}<span class="text-6xl my-2">${m[1]}</span><span class="font-bold text-base leading-tight">${m[0]}</span><span class="pill mt-2">${m[2]}</span></button>`).join('')}</div>`);}
+/* ===== EKSPLORASI ===== */
+function explore(i){const z=Z[i],op=S.op['e'+i]||(S.op['e'+i]=[]);amb(z.w);
+app(`${back}<h2 class="title text-3xl mb-3">${z.t}</h2>${sc(z.s)}<p class="mt-3 text-sm">Ketuk setiap kartu untuk menjelajah:</p><div class="grid grid-cols-2 md:grid-cols-4 gap-3 my-3">${z.c.map((c,k)=>`<button class="btn !text-left ${op.includes(k)?'!bg-green-400':''}" onclick="ex(${i},${k})">${c[1]} ${c[0]}</button>`).join('')}</div><div id="ib" class="panel text-lg min-h-[80px]">Pilih salah satu kartu di atas 👆</div><p class="text-sm mt-2 text-yellow-300">Terbuka: ${op.length}/${z.c.length}</p>`);}
+function ex(i,k){const z=Z[i],op=S.op['e'+i];if(!op.includes(k))op.push(k);$('#ib').innerHTML=`<b class="text-yellow-300">${z.c[k][1]} ${z.c[k][0]}</b><br>${z.c[k][2]}`;
+if(op.length==z.c.length){S.done[i]=1;star('ex'+i);$('#ib').innerHTML+='<br><b class="text-green-300">🎉 Hebat! Kamu menyelesaikan zona ini (+1 ⭐)</b>'}save();}
+/* ===== DETEKTIF ===== */
+function detect(n){const d=DET[n],f=S.det['d'+n]||(S.det['d'+n]=[]);
+app(`${back}<h2 class="title text-3xl mb-2">Misi Detektif Bentang Alam</h2><div class="flex gap-2 mb-3 flex-wrap">${DET.map((x,j)=>`<button class="btn ${j==n?'':'!bg-slate-300'}" onclick="detect(${j})">${S.aw['dt'+j]?'✅ ':''}${x.n}</button>`).join('')}</div>
+<div class="scene">${SC[d.s]()}${d.h.map((h,k)=>`<button class="hs ${f.includes(k)?'f':''}" style="left:${h[1]}%;top:${h[2]}%" onclick="clue(${n},${k})" aria-label="Petunjuk ${k+1}">${f.includes(k)?h[0]:'❓'}</button>`).join('')}</div>
+<div id="ib" class="panel mt-3 text-lg">Temukan 3 petunjuk di pemandangan ini. Ketuk tanda ❓! (${f.length}/3)</div>`);}
+function clue(n,k){const d=DET[n],f=S.det['d'+n];if(!f.includes(k))f.push(k);save();detect(n);let t=`<b class="text-yellow-300">${d.h[k][0]} Petunjuk ditemukan!</b><br>${d.h[k][3]}`;
+if(f.length==3){star('dt'+n);t+='<br><b class="text-green-300">🎉 Semua petunjuk ditemukan! (+1 ⭐)</b>';if(DET.every((_,j)=>S.aw['dt'+j])){S.done[4]=1;save()}}$('#ib').innerHTML=t;win&&0;}
+/* ===== COCOKKAN ===== */
+function match(){const ord=[[2,0,3,1],[1,3,0,2],[3,2,1,0]],sel=[null,null,null],m=S.op.m||(S.op.m=[]);
+const draw=msg=>{app(`${back}<h2 class="title text-3xl mb-1">Tebak Pekerjaan &amp; Alat Kerja</h2><p class="mb-3">Pilih satu <b>Bentang Alam</b>, satu <b>Pekerjaan</b>, dan satu <b>Alat</b> yang cocok.</p><div class="grid grid-cols-3 gap-2">${['A','P','T'].map((c,ci)=>`<div>${[0,1,2,3].map(j=>{const x=j==0?ord[ci][0]:ord[ci][j];return`<button class="opt text-center !text-sm md:!text-base ${m.includes(x)?'ok':''} ${sel[ci]===x?'sel':''}" data-c="${ci}" data-x="${x}">${MT[c][x]}</button>`}).join('')}</div>`).join('')}</div><div class="panel mt-4 text-lg">${msg||'Ayo mulai mencocokkan!'}</div>`);
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sel[+b.dataset.c]=+b.dataset.x;if(sel.every(v=>v!==null)){if(sel[0]==sel[1]&&sel[1]==sel[2]){m.push(sel[0]);star('mt'+sel[0]);save();if(m.length==4){S.done[5]=1;save()}sel.fill(null);draw(`✅ Tepat! ${MT.A[m[m.length-1]]} → ${MT.P[m[m.length-1]]} → ${MT.T[m[m.length-1]]} (+1 ⭐)`)}else{bad();sel.fill(null);draw('❌ Belum cocok. Pikirkan: alat apa yang dipakai pekerja itu di bentang alam tersebut?')}}else draw()})};draw()}
+/* ===== KUIS UMUM ===== */
+const modIdx={q7:6,q8:7,q9:8,q10:9};
+function quiz(mod,title,qs,fin){let i=0;const draw=()=>{if(i>=qs.length){S.done[modIdx[mod]]=1;save();return fin?rapor():end()}
+const q=qs[i];let ok=false;const ord=q[1].map((_,k)=>k).sort(()=>Math.random()-.5);
+app(`${back}<h2 class="title text-2xl mb-1">${title}</h2><p class="text-sm mb-2">Soal ${i+1} dari ${qs.length}</p><div class="panel"><h3 class="text-xl font-bold">${q[0]}</h3>${ord.map(k=>`<button class="opt" data-k="${k}">${q[1][k]}</button>`).join('')}<div id="fb" class="mt-2 text-lg"></div></div>`);
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ok)return;const k=+b.dataset.k,key=mod+'_'+i;if(S.ans[key]===undefined){S.ans[key]=k==0?1:0;if(fin)S.fin[i]={n:q[4],ok:S.ans[key]}}
+if(k==0){ok=true;b.classList.add('good');star(key);$('#fb').innerHTML=`<b class="text-green-300">✅ Benar!</b> ${q[2]}<br><button class="btn mt-3" id="nx">${i+1<qs.length?'Soal berikutnya ➡':'Selesai 🎉'}</button>`;$('#nx').onclick=()=>{i++;draw()}}
+else{b.classList.add('bad');b.disabled=true;bad();$('#fb').innerHTML=`<b class="text-red-300">❌ Belum tepat.</b> 💡 ${q[3]} Coba lagi ya!`}save()})};
+const end=()=>app(`${back}<div class="panel text-center text-xl"><div class="text-6xl">🎉</div><p class="my-3">Aktivitas selesai! Kamu hebat.</p><button class="btn" onclick="menu()">Kembali ke Menu</button></div>`);draw()}
+/* ===== RAPOR ===== */
+function rapor(){const sc=p=>{let r=0,t=0;for(const k in S.ans)if(k.startsWith(p)){t++;r+=S.ans[k]}return t?`${r} / ${t}`:'-'};
+const ind={};Object.values(S.fin).forEach(f=>{ind[f.n]=ind[f.n]||[0,0];ind[f.n][1]++;ind[f.n][0]+=f.ok});
+const tot=Object.values(S.fin).reduce((a,f)=>a+f.ok,0);
+app(`${back}<div class="panel" id="rp"><h2 class="title text-3xl text-center mb-3">Rapor Penjelajah Alam</h2>
+<table class="w-full text-lg mb-3"><tr><td>Nama</td><td>: <b>${S.nm||'(isi di Profil Siswa)'}</b></td></tr><tr><td>Kelas</td><td>: <b>${S.kl||'-'}</b></td></tr><tr><td>Total Bintang</td><td>: <b>⭐ ${S.stars}</b></td></tr><tr><td>Skor Evaluasi</td><td>: <b>${tot} / 10</b> (nilai ${tot*10})</td></tr></table>
+<h3 class="font-bold text-yellow-300 text-xl">Skor per Indikator (Evaluasi)</h3><table class="w-full text-lg mb-3">${Object.entries(ind).map(([n,v])=>`<tr><td>${n}</td><td>${v[0]} / ${v[1]}</td></tr>`).join('')}</table>
+<h3 class="font-bold text-yellow-300 text-xl">Skor Aktivitas (percobaan pertama)</h3><table class="w-full text-lg"><tr><td>Arsitek Rumah Adaptif</td><td>${sc('q7_')}</td></tr><tr><td>Rantai Sebab &amp; Akibat</td><td>${sc('q8_')}</td></tr><tr><td>Klinik Pemecahan Masalah</td><td>${sc('q9_')}</td></tr><tr><td>Aktivitas selesai</td><td>${Object.keys(S.done).length} / 10</td></tr></table>
+<p class="text-sm mt-3">Dicetak: ${new Date().toLocaleString('id-ID')}</p></div>
+<div class="flex gap-3 mt-4 noprint flex-wrap"><button class="btn" onclick="window.print()">🖨️ Cetak / Simpan Hasil Belajar</button><button class="btn !bg-slate-300" onclick="if(confirm('Hapus semua progres?')){localStorage.removeItem(K);location.reload()}">🗑️ Reset Progres</button></div>`)}
+upd();menu();if(!S.nm)setTimeout(prof,400);
+</script>
+</body>
+</html>
